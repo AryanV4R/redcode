@@ -24,7 +24,7 @@ header{border-bottom:1px solid var(--line)}
 header .wrap{height:72px;display:flex;align-items:center;justify-content:space-between;max-width:none;padding:0 clamp(16px,4vw,56px)}
 .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--text);text-decoration:none}
 .logo{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#ff6a2b,#ff3d00);color:#fff;font:800 14px ui-monospace,Menlo,monospace;box-shadow:0 6px 20px rgba(255,69,0,.35)}
-.brand em{font-style:normal;color:var(--accent);font-weight:600;font-size.9em}
+.brand em{font-style:normal;color:var(--accent);font-weight:600;font-size:.9em}
 .gear{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:var(--accent);transition:background .15s,transform .2s}
 .gear:hover{background:var(--chip);transform:rotate(30deg)}
 
@@ -320,7 +320,7 @@ input[type=url]:focus{border-color:var(--accent)}
 
   var cache={};
   function resolveShare(p,it,tok){
-    var base=S.proxy||(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'/resolve':'');
+    var base=S.proxy||'/resolve';
     if(!base){render({error:'Share links need the local server (node server.js) or a resolver URL in Settings.'},it);return;}
     var m=document.createElement('div');m.className='wait';m.textContent='Resolving…';it.appendChild(m);
     var pr=cache[p.url]||(cache[p.url]=fetch(base+'?u='+encodeURIComponent(p.url)).then(function(r){return r.json()}));
