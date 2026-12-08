@@ -19,7 +19,8 @@ async function resolve(u) {
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  if (url.pathname === '/resolve') {
+  const p = url.pathname.replace(/\/+$/, '');
+  if (p === '/resolve' || (p === '' && url.searchParams.has('u'))) {
     const u = url.searchParams.get('u') || '';
     res.setHeader('content-type', 'application/json');
     res.setHeader('access-control-allow-origin', '*');

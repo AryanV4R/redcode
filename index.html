@@ -320,17 +320,17 @@ input[type=url]:focus{border-color:var(--accent)}
 
   var cache={};
   function resolveShare(p,it,tok){
-    var base=S.proxy||'/resolve';
+    var base=(S.proxy||'/resolve').replace(/\/+$/,'');
     if(!base){render({error:'Share links need the local server (node server.js) or a resolver URL in Settings.'},it);return;}
     var m=document.createElement('div');m.className='wait';m.textContent='Resolving…';it.appendChild(m);
-    var pr=cache[p.url]||(cache[p.url]=fetch(base+'?u='+encodeURIComponent(p.url)).then(function(r){return r.json()}));
+    var pr=cache[p.url]||(cache[p.url]=fetch(base+'?u='+encodeURIComponent(p.url)).then(function(r){return r.json().catch(function(){throw new Error('HTTP '+r.status+', no JSON')})}));
     pr.then(function(j){
       if(tok!==rid)return;it.removeChild(m);
       var q=j.url?parse(new URL(j.url,'https://www.reddit.com').href):null;
       render(q&&!q.error&&!q.share?q:{error:'Could not resolve this share link.'},it);
-    }).catch(function(){
+    }).catch(function(err){
       delete cache[p.url];if(tok!==rid)return;
-      it.removeChild(m);render({error:'Resolver not reachable.'},it);
+      it.removeChild(m);render({error:'Resolver not reachable ('+err.message+'). Check Resolver URL in Settings.'},it);
     });
   }
 
@@ -375,7 +375,7 @@ input[type=url]:focus{border-color:var(--accent)}
   $('hap').checked=!!S.haptics;
   $('hap').onchange=function(){S.haptics=this.checked;save()};
   $('px').value=S.proxy||'';
-  $('px').addEventListener('change',function(){var v=this.value.trim();S.proxy=v?v.replace(/\/?$/,'/'):'';save();run()});
+  $('px').addEventListener('change',function(){var v=this.value.trim();S.proxy=v.replace(/\/+$/,'');save();run()});
   var BM="javascript:(function(){var m=location.pathname.match(/\\/comments\\/([a-z0-9]+)(?:\\/[^\\/]*\\/([a-z0-9]+))?/i);if(!m){alert('Open a Reddit post or comment first');return}var o=[];if(m[2])o.push('t1_'+m[2].toLowerCase());o.push('t3_'+m[1].toLowerCase());prompt('Reddit IDs (copy)',o.join('\\n'))})();";
   $('bm').onclick=function(){copy(BM,$('bm'))};
   document.addEventListener('click',function(e){if(e.target.closest('button'))tap()});
